@@ -1,0 +1,140 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
+All colors MUST be HSL.
+*/
+
+@layer base {
+  :root {
+    /* Travel-inspired color palette */
+    --background: 0 0% 100%;
+    --foreground: 213 31% 14%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 213 31% 14%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 213 31% 14%;
+
+    /* Ocean depths to sky blue */
+    --primary: 210 89% 52%;
+    --primary-foreground: 0 0% 100%;
+    
+    /* Warm coral sunset */
+    --secondary: 20 87% 94%;
+    --secondary-foreground: 213 31% 14%;
+
+    --muted: 210 40% 96%;
+    --muted-foreground: 213 19% 46%;
+
+    /* Travel accent - warm coral */
+    --accent: 16 82% 77%;
+    --accent-foreground: 213 31% 14%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 210 40% 92%;
+    --input: 210 40% 96%;
+    --ring: 210 89% 52%;
+
+    /* Travel-specific design tokens */
+    --travel-ocean: 210 89% 52%;
+    --travel-coral: 16 82% 77%;
+    --travel-sunset: 25 95% 72%;
+    --travel-mountain: 213 31% 14%;
+    
+    /* Beautiful gradients */
+    --gradient-hero: linear-gradient(135deg, hsl(210 89% 52%), hsl(16 82% 77%));
+    --gradient-ocean: linear-gradient(180deg, hsl(210 89% 52%), hsl(220 85% 45%));
+    --gradient-sunset: linear-gradient(45deg, hsl(25 95% 72%), hsl(16 82% 77%));
+    
+    /* Elegant shadows */
+    --shadow-travel: 0 20px 40px -12px hsl(210 89% 52% / 0.25);
+    --shadow-card: 0 10px 25px -5px hsl(0 0% 0% / 0.1);
+    
+    /* Smooth animations */
+    --transition-travel: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+
+    --radius: 0.5rem;
+
+    --sidebar-background: 0 0% 98%;
+
+    --sidebar-foreground: 240 5.3% 26.1%;
+
+    --sidebar-primary: 240 5.9% 10%;
+
+    --sidebar-primary-foreground: 0 0% 98%;
+
+    --sidebar-accent: 240 4.8% 95.9%;
+
+    --sidebar-accent-foreground: 240 5.9% 10%;
+
+    --sidebar-border: 220 13% 91%;
+
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+
+  .dark {
+    --background: 213 31% 9%;
+    --foreground: 0 0% 95%;
+
+    --card: 213 31% 12%;
+    --card-foreground: 0 0% 95%;
+
+    --popover: 213 31% 12%;
+    --popover-foreground: 0 0% 95%;
+
+    --primary: 210 89% 52%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 213 31% 15%;
+    --secondary-foreground: 0 0% 95%;
+
+    --muted: 213 31% 15%;
+    --muted-foreground: 213 19% 65%;
+
+    --accent: 16 82% 77%;
+    --accent-foreground: 213 31% 9%;
+
+    --destructive: 0 75% 55%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 213 31% 18%;
+    --input: 213 31% 15%;
+    --ring: 210 89% 52%;
+    
+    /* Dark mode travel tokens */
+    --travel-ocean: 210 89% 52%;
+    --travel-coral: 16 82% 77%;
+    --travel-sunset: 25 95% 72%;
+    --travel-mountain: 0 0% 95%;
+    
+    --gradient-hero: linear-gradient(135deg, hsl(210 89% 42%), hsl(16 82% 67%));
+    --gradient-ocean: linear-gradient(180deg, hsl(210 89% 42%), hsl(220 85% 35%));
+    --gradient-sunset: linear-gradient(45deg, hsl(25 95% 62%), hsl(16 82% 67%));
+    
+    --shadow-travel: 0 20px 40px -12px hsl(210 89% 52% / 0.4);
+    --shadow-card: 0 10px 25px -5px hsl(0 0% 0% / 0.3);
+    --sidebar-background: 240 5.9% 10%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}

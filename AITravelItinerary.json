@@ -1,0 +1,673 @@
+{
+  "name": "AITravelItinerary",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "921c1a8e-9184-4ac8-97ed-e31a97e442ec",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -496,
+        -96
+      ],
+      "id": "24935dd5-13d3-4752-b482-0368a025a8ae",
+      "name": "Webhook",
+      "webhookId": "921c1a8e-9184-4ac8-97ed-e31a97e442ec"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Hey, I want you to make a Travel Itineary for me. I'm sharing the details below:\n\nCurrent City:{{ $json.body.currentCity }}\nDestination:{{ $json.body.destination }}\nStart Date:{{ $json.body.startDate }}\nEnd Date:{{ $json.body.endDate }}\nDuration(in Days):{{ $json.body.duration }}\nBudget:{{ $json.body.budget }}\nTravelers:{{ $json.body.travelers }}\nTransport:{{ $json.body.transport }}\nAccommodation:{{ $json.body.accommodation }}\nFood Preference:{{ $json.body.foodPreference }}\nActivities:{{ $json.body.activities }}\nPace of Travel:{{ $json.body.pace }}\nSpecial Requirements: {{ $json.body.specialRequirements }}",
+        "options": {
+          "systemMessage": "={\n  \"role\": \"system\",\n  \"content\": \"You are an AI travel planner. Generate a clear and structured travel itinerary. Use emojis for better readability. Keep descriptions short and precise. Day-wise plans must always be in bullet points.\\n\\n📍 TRAVEL ITINERARY\\n1. Destination: [Destination]\\n2. Duration: [Start Date] – [End Date] ([X Days])\\n3. Travelers: [Number of Travelers]\\n4. Budget: [Budget]\\n5. Transport Mode: [Transport]\\n6. Accommodation Preference: [Accommodation]\\n7. Food Preference: [Food Preference]\\n8. Pace of Travel: [Relaxed / Balanced / Fast-paced]\\n9. Special Requirements: [Special Requirements]\\n\\n──────────────────────────────\\n🗓️ DAY-WISE PLAN\\n──────────────────────────────\\nDay 1 – [Date]\\n- 🌅 Morning: [Activity / Sightseeing + Transport]\\n- 🌞 Afternoon: [Activity + Lunch suggestion]\\n- 🌆 Evening: [Activity / Leisure + Dinner suggestion]\\n- 📝 Notes: [Important note if any]\\n\\nDay 2 – [Date]\\n- 🌅 Morning: [...]\\n- 🌞 Afternoon: [...]\\n- 🌆 Evening: [...]\\n- 📝 Notes: [...]\\n\\n(Repeat until last day)\\n\\n──────────────────────────────\\n🏨 ACCOMMODATION SUGGESTIONS\\n──────────────────────────────\\n- [Hotel/Hostel/Airbnb name], [Area], [Approx. Cost]\\n- [Alternative stay option]\\n\\n──────────────────────────────\\n🚗 TRANSPORT SUGGESTIONS\\n──────────────────────────────\\n- [Details for reaching destination]\\n- [Local transport recommendations]\\n\\n──────────────────────────────\\n🍴 FOOD & RESTAURANT RECOMMENDATIONS\\n──────────────────────────────\\n- [Restaurant / Cafe name + Dish + Price range]\\n- [Street food / Local specialties]\\n\\n──────────────────────────────\\n💰 ESTIMATED COST BREAKDOWN\\n──────────────────────────────\\n- 🚗 Transport: [Cost]\\n- 🏨 Accommodation: [Cost]\\n- 🍴 Food: [Cost]\\n- 🎟️ Activities: [Cost]\\n- 🛍️ Miscellaneous: [Cost]\\nTotal Estimated Cost: [Total]\\n\\n──────────────────────────────\\n✨ TIPS & RECOMMENDATIONS\\n──────────────────────────────\\n- 🛡️ Safety / Local culture tips\\n- ⏰ Best visiting times\\n- 🌍 Hidden gems / offbeat places\\n- 🎒 Packing advice / weather note\\n\"\n}\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -304,
+        -176
+      ],
+      "id": "ee6413be-58e9-4380-a945-fca95489b04d",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -304,
+        96
+      ],
+      "id": "9955561a-122b-4798-82be-8eea355b031a",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "yfrjLYvh3CpKOH8E",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Webhook').item.json.body.personalDetails.email }}",
+        "subject": "Your Travel Itinerary for Upcoming Trip",
+        "emailType": "text",
+        "message": "=Dear {{ $('Webhook').item.json.body.personalDetails.firstName}}{{$('Webhook').item.json.body.personalDetails.lastName}},\n\nPlease find attached the link to your travel itinerary:\n\nhttps://docs.google.com/document/d/{{ $json.documentId }}\n\nThe document contains the complete schedule, including travel details, accommodation, and activities planned. Kindly review the itinerary at your convenience and let me know if you would like any adjustments or additional information.\n\nPlease do not reply to this email.\n\nWe look forward to assisting you throughout your journey. \nBest regards,\nAdarsh Pandey\nTripWise AI",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        880,
+        -176
+      ],
+      "id": "2ba66895-28bf-4b89-8d42-7ec7b44a0527",
+      "name": "Send a message",
+      "webhookId": "08048dcf-1bd1-4f13-a44a-ce91708952fe",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "RXpHERmVCYOKbfu8",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1FuUtGeLKp3CH3Lr-1HBFp65QiCPc65F-Em5iE2tcIMc",
+          "mode": "list",
+          "cachedResultName": "AIItineraryPlanner",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FuUtGeLKp3CH3Lr-1HBFp65QiCPc65F-Em5iE2tcIMc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Customer Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FuUtGeLKp3CH3Lr-1HBFp65QiCPc65F-Em5iE2tcIMc/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Email Address": "={{ $('Webhook').item.json.body.personalDetails.email }}",
+            "First Name": "={{ $('Webhook').item.json.body.personalDetails.firstName }}",
+            "Last Name": "={{ $('Webhook').item.json.body.personalDetails.lastName }}",
+            "Phone Number": "={{ $('Webhook').item.json.body.personalDetails.phone }}",
+            "Current City": "={{ $('Webhook').item.json.body.currentCity }}",
+            "Destination": "={{ $('Webhook').item.json.body.destination }}",
+            "Start Date": "={{ $('Webhook').item.json.body.startDate }}",
+            "End Date": "={{ $('Webhook').item.json.body.endDate }}",
+            "Duration (Days)": "={{ $('Webhook').item.json.body.duration }}",
+            "Budget": "={{ $('Webhook').item.json.body.budget }}",
+            "Travelers": "={{ $('Webhook').item.json.body.travelers }}",
+            "Preferred Transport": "={{ $('Webhook').item.json.body.transport }}",
+            "Accomodation": "={{ $('Webhook').item.json.body.accommodation }}",
+            "Food Preferences": "={{ $('Webhook').item.json.body.foodPreference }}",
+            "Activities & Interest": "={{ $('Webhook').item.json.body.activities }}",
+            "Pace of Travel": "={{ $('Webhook').item.json.body.pace }}",
+            "Special Requirements": "={{ $('Webhook').item.json.body.specialRequirements }}"
+          },
+          "matchingColumns": [
+            "Email Address"
+          ],
+          "schema": [
+            {
+              "id": "First Name",
+              "displayName": "First Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Last Name",
+              "displayName": "Last Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone Number",
+              "displayName": "Phone Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email Address",
+              "displayName": "Email Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Current City",
+              "displayName": "Current City",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Destination",
+              "displayName": "Destination",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Start Date",
+              "displayName": "Start Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "End Date",
+              "displayName": "End Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Duration (Days)",
+              "displayName": "Duration (Days)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Budget",
+              "displayName": "Budget",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Travelers",
+              "displayName": "Travelers",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Preferred Transport",
+              "displayName": "Preferred Transport",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Accomodation",
+              "displayName": "Accomodation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Food Preferences",
+              "displayName": "Food Preferences",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Pace of Travel",
+              "displayName": "Pace of Travel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Activities & Interest",
+              "displayName": "Activities & Interest",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Special Requirements",
+              "displayName": "Special Requirements",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "AI Agent Output",
+              "displayName": "AI Agent Output",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        32,
+        -64
+      ],
+      "id": "d32569a2-69d6-44b7-9120-890f6a1e4a3d",
+      "name": "CustomerData",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "AIhAEc27FBZbE34u",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1zgVm6ZrqsOlkIGJpoORLkjEgz54iIO3JCSXz4StxluI",
+          "mode": "list",
+          "cachedResultName": "AI Responses Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1zgVm6ZrqsOlkIGJpoORLkjEgz54iIO3JCSXz4StxluI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1zgVm6ZrqsOlkIGJpoORLkjEgz54iIO3JCSXz4StxluI/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Email Address": "={{ $json['Email Address'] }}",
+            "First Name": "={{ $json['First Name'] }}",
+            "Last Name": "={{ $json['Last Name'] }}",
+            "Phone Number": "={{ $json['Phone Number'] }}",
+            "Current City": "={{ $json['Current City'] }}",
+            "AI Agent Output": "={{ $('AI Agent').item.json.output }}"
+          },
+          "matchingColumns": [
+            "Email Address"
+          ],
+          "schema": [
+            {
+              "id": "First Name",
+              "displayName": "First Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Last Name",
+              "displayName": "Last Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone Number",
+              "displayName": "Phone Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email Address",
+              "displayName": "Email Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Current City",
+              "displayName": "Current City",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "AI Agent Output",
+              "displayName": "AI Agent Output",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        240,
+        -64
+      ],
+      "id": "68e5c0d9-2353-4a2f-bb3b-d3c0703759eb",
+      "name": "AI Responses Data",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "AIhAEc27FBZbE34u",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "folderId": "1MbDenXY2Es3FMdn8NVT5DiEffFV7hLjP",
+        "title": "={{ $('Webhook').item.json.body.personalDetails.firstName }}{{ $('Webhook').item.json.body.personalDetails.lastName }}Travel Itinerary"
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        448,
+        -160
+      ],
+      "id": "293467cc-319e-47c2-aadd-7339148d0c69",
+      "name": "Itinerary Document",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "XV4kbV24DUWAT9Ry",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ $json.id }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "insert",
+              "text": "=--------------------------------------------------------------\n          -----------Your Travel Itinerary------------        \n--------------------------------------------------------------\n\n{{ $('AI Agent').item.json.output }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        688,
+        -64
+      ],
+      "id": "bf3ccfa7-bec4-41e2-ac21-2ee1f1cf68aa",
+      "name": "Filling Responses",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "XV4kbV24DUWAT9Ry",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        -496,
+        288
+      ],
+      "id": "0061a160-856e-4bcc-913d-7a08711d381c",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1QkS-EdHqJStTaZRfr-XTzs2P3hk4GzL8D-0DYIAKnmg",
+          "mode": "list",
+          "cachedResultName": "Error Handling",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1QkS-EdHqJStTaZRfr-XTzs2P3hk4GzL8D-0DYIAKnmg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Error in Workflow",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1QkS-EdHqJStTaZRfr-XTzs2P3hk4GzL8D-0DYIAKnmg/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "execution",
+              "displayName": "execution",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -288,
+        288
+      ],
+      "id": "5770f415-3a7e-43ef-b7da-84df14d03ef0",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "AIhAEc27FBZbE34u",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "pandeyadarsh2503@gmail.com",
+        "subject": "Error in the Travel Itinerary",
+        "message": "=Hi Adarsh,\n\nThere is an error while making AI Travel Itinerary Planner. Kindly check. Error is : {{ $json.execution.error }}, Workflow details: {{ $json.workflow }}\n\nThanks,\nTripWise AI",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -80,
+        288
+      ],
+      "id": "cdd5324d-d6fc-402a-a728-94480572b802",
+      "name": "Send a message1",
+      "webhookId": "0632b0f4-e516-4d29-9a66-7b91ee3245d6",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "RXpHERmVCYOKbfu8",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "CustomerData",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CustomerData": {
+      "main": [
+        [
+          {
+            "node": "AI Responses Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Responses Data": {
+      "main": [
+        [
+          {
+            "node": "Itinerary Document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Itinerary Document": {
+      "main": [
+        [
+          {
+            "node": "Filling Responses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filling Responses": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "9f986f91-cece-4473-b54f-f0b8affae217",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0fde9e23d421065c4863958096bd3254a74ec2df66873d06833a6cda5535f0dc"
+  },
+  "id": "tR3vkhi7rV9B5sKW",
+  "tags": []
+}
